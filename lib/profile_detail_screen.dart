@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
+import 'availability_schedule_screen.dart';
+import 'calls_screen.dart';
+import 'voice_settings_screen.dart';
+import 'virtual_number_screen.dart';
+import 'settings_screen.dart';
 
 
 class ProfileDetailScreen extends StatefulWidget {
@@ -86,10 +91,32 @@ class _ProfileDetailScreenState extends State<ProfileDetailScreen> {
   }
 }
 
-// Voice Settings Page
-class _VoiceSettingsPage extends StatelessWidget {
+class _VoiceSettingsPage extends StatefulWidget {
   const _VoiceSettingsPage();
 
+  @override
+  State<_VoiceSettingsPage> createState() => _VoiceSettingsPageState();
+}
+
+class _VoiceSettingsPageState extends State<_VoiceSettingsPage> {
+  bool _isReceptionistOn = true;
+  bool _isSettingsExpanded = false;
+  String _selectedMode = 'During business hours';
+
+  final List<Map<String, String>> _modes = [
+    {
+      'title': 'Always answer calls',
+      'subtitle': 'AI handles all incoming calls',
+    },
+    {
+      'title': 'Only when I\'m busy',
+      'subtitle': 'AI answers when you\'re on another call',
+    },
+    {
+      'title': 'During business hours',
+      'subtitle': 'AI follows your availability schedule',
+    },
+  ];
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
@@ -179,8 +206,8 @@ class _VoiceSettingsPage extends StatelessWidget {
         children: [
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: const [
-              Text(
+            children: [
+              const Text(
                 'AI Receptionist Mode',
                 style: TextStyle(
                   fontSize: 16,
@@ -188,31 +215,55 @@ class _VoiceSettingsPage extends StatelessWidget {
                   color: AppColors.textDark,
                 ),
               ),
-              Icon(Icons.settings, color: AppColors.textMuted),
+              IconButton(
+                icon: Icon(
+                  Icons.settings,
+                  color: _isSettingsExpanded ? AppColors.primaryBlue : AppColors.textMuted,
+                ),
+                onPressed: () {
+                  setState(() {
+                    _isSettingsExpanded = !_isSettingsExpanded;
+                  });
+                },
+              ),
             ],
           ),
           const SizedBox(height: 20),
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: const Color(0xFF22C55E),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            padding: const EdgeInsets.symmetric(vertical: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
-                Icon(Icons.circle, color: Colors.white, size: 16),
-                SizedBox(width: 12),
-                Text(
-                  'ON',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                _isReceptionistOn = !_isReceptionistOn;
+              });
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: _isReceptionistOn
+                    ? const Color(0xFF22C55E)
+                    : Colors.grey.shade400,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                   Icon(
+                      _isReceptionistOn ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                      color: Colors.white,
+                      size: 20,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 12),
+                  Text(
+                    _isReceptionistOn ? 'ON' : 'OFF',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -226,22 +277,93 @@ class _VoiceSettingsPage extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
-              Icon(Icons.circle, color: Color(0xFF22C55E), size: 8),
-              SizedBox(width: 8),
-              Text(
-                'AI Active – Business Hours Mode',
-                style: TextStyle(
-                  fontSize: 13,
-                  color: Color(0xFF22C55E),
-                  fontWeight: FontWeight.w500,
-                ),
+          if (_isReceptionistOn) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF22C55E).withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(999),
               ),
-            ],
-          ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.circle, color: Color(0xFF22C55E), size: 10),
+                  const SizedBox(width: 8),
+                  Text(
+                    'AI Active – $_selectedMode',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF166534),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (_isSettingsExpanded) ...[
+            const SizedBox(height: 24),
+            const Divider(height: 1),
+            const SizedBox(height: 24),
+            const Text(
+              'AI Answer Mode',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: AppColors.textMedium,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ..._modes.map((mode) {
+              final isSelected = _selectedMode == mode['title'];
+              return GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _selectedMode = mode['title']!;
+                  });
+                },
+                child: Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppColors.primaryBlue.withValues(alpha: 0.05)
+                        : Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isSelected
+                          ? AppColors.primaryBlue.withValues(alpha: 0.5)
+                          : Colors.grey.withValues(alpha: 0.2),
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        mode['title']!,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: isSelected ? AppColors.primaryBlue : AppColors.textDark,
+                          fontWeight: isSelected ? FontWeight.w500 : FontWeight.normal,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        mode['subtitle']!,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textMuted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
+          ],
         ],
       ),
     );
@@ -475,7 +597,7 @@ class _DashboardPage extends StatelessWidget {
                 const SizedBox(height: 24),
                 _buildAITasksSection(),
                 const SizedBox(height: 24),
-                _buildQuickActionsSection(),
+                _buildQuickActionsSection(context),
               ],
             ),
           ),
@@ -695,7 +817,7 @@ class _DashboardPage extends StatelessWidget {
     );
   }
 
-  Widget _buildQuickActionsSection() {
+  Widget _buildQuickActionsSection(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -715,6 +837,14 @@ class _DashboardPage extends StatelessWidget {
                 icon: Icons.calendar_today,
                 label: 'Availability',
                 color: AppColors.primaryBlue,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const AvailabilityScheduleScreen(),
+                    ),
+                  );
+                },
               ),
             ),
             const SizedBox(width: 12),
@@ -723,6 +853,14 @@ class _DashboardPage extends StatelessWidget {
                 icon: Icons.history,
                 label: 'Call History',
                 color: AppColors.primaryPurple,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const CallsScreen(),
+                    ),
+                  );
+                },
               ),
             ),
           ],
@@ -735,6 +873,14 @@ class _DashboardPage extends StatelessWidget {
                 icon: Icons.mic,
                 label: 'AI Voice',
                 color: const Color(0xFF22C55E),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const VoiceSettingsScreen(),
+                    ),
+                  );
+                },
               ),
             ),
             const SizedBox(width: 12),
@@ -743,6 +889,14 @@ class _DashboardPage extends StatelessWidget {
                 icon: Icons.phone,
                 label: 'Virtual Number',
                 color: Colors.orange,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const VirtualNumberScreen(),
+                    ),
+                  );
+                },
               ),
             ),
             const SizedBox(width: 12),
@@ -751,6 +905,14 @@ class _DashboardPage extends StatelessWidget {
                 icon: Icons.settings,
                 label: 'Settings',
                 color: AppColors.textMedium,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const SettingsScreen(),
+                    ),
+                  );
+                },
               ),
             ),
           ],
@@ -763,8 +925,11 @@ class _DashboardPage extends StatelessWidget {
     required IconData icon,
     required String label,
     required Color color,
+    VoidCallback? onTap,
   }) {
-    return Container(
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -791,7 +956,9 @@ class _DashboardPage extends StatelessWidget {
           ),
         ],
       ),
-    );
+
+    ),
+        );
   }
 }
 

@@ -16,6 +16,9 @@ import 'virtual_number_screen.dart';
 import 'notifications_screen.dart';
 import 'privacy_security_screen.dart';
 import 'help_support_screen.dart';
+import 'about_screen.dart';
+import 'profile_settings_screen.dart';
+import 'user_data.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -40,6 +43,15 @@ class SettingsScreen extends StatelessWidget {
                   _buildSettingsTile(
                     icon: Icons.person_outline,
                     title: 'Profile Information',
+                    context: context,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ProfileDetailScreen(),
+                        ),
+                      );
+                    },
                   ),
                   _buildSettingsTile(
                     icon: Icons.business_outlined,
@@ -57,6 +69,7 @@ class SettingsScreen extends StatelessWidget {
                   _buildSettingsTile(
                     icon: Icons.contact_mail_outlined,
                     title: 'Contact Information',
+                    subtitle: UserData.phoneNumber,
                     isLastInGroup: true,
                   ),
                   const SizedBox(height: 24),
@@ -183,6 +196,19 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       );
                     },
+                  ),
+                  _buildSettingsTile(
+                    icon: Icons.info_outline,
+                    title: 'About',
+                    context: context,
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const AboutScreen(),
+                        ),
+                      );
+                    },
                     isLastInGroup: true,
                   ),
                   const SizedBox(height: 24),
@@ -263,6 +289,17 @@ class SettingsScreen extends StatelessWidget {
   }
 
   Widget _buildProfileCard(BuildContext context) {
+    String name = UserData.userName.trim();
+    String initials = '?';
+    if (name.isNotEmpty) {
+      List<String> parts = name.split(RegExp(r'\s+'));
+      if (parts.length > 1) {
+        initials = '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+      } else {
+        initials = parts[0][0].toUpperCase();
+      }
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: GestureDetector(
@@ -270,7 +307,7 @@ class SettingsScreen extends StatelessWidget {
           Navigator.push(
             context,
             MaterialPageRoute(
-              builder: (_) => const ProfileDetailScreen(),
+              builder: (_) => const ProfileSettingsScreen(),
             ),
           );
         },
@@ -296,10 +333,10 @@ class SettingsScreen extends StatelessWidget {
                   color: AppColors.primaryPurple,
                   shape: BoxShape.circle,
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
-                    'JD',
-                    style: TextStyle(
+                    initials,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontWeight: FontWeight.w600,
                     ),
@@ -310,24 +347,32 @@ class SettingsScreen extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: const [
+                  children: [
                     Text(
-                      'John Doe',
-                      style: TextStyle(
+                      UserData.userName,
+                      style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: AppColors.textDark,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
-                      'john.doe@example.com',
-                      style: TextStyle(
+                      UserData.email,
+                      style: const TextStyle(
                         fontSize: 13,
                         color: AppColors.textMuted,
                       ),
                     ),
-                    SizedBox(height: 8),
+                    const SizedBox(height: 4),
+                    Text(
+                      UserData.phoneNumber,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
                   ],
                 ),
               ),
@@ -352,6 +397,7 @@ class SettingsScreen extends StatelessWidget {
         ),
       ),
     );
+
   }
 
   Widget _buildSectionLabel(String label) {
@@ -371,6 +417,7 @@ class SettingsScreen extends StatelessWidget {
   Widget _buildSettingsTile({
     required IconData icon,
     required String title,
+    String? subtitle,
     bool isLastInGroup = false,
     BuildContext? context,
     VoidCallback? onTap,
@@ -394,6 +441,15 @@ class SettingsScreen extends StatelessWidget {
               color: AppColors.textDark,
             ),
           ),
+          subtitle: subtitle != null
+              ? Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                  ),
+                )
+              : null,
           trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
           contentPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 4),

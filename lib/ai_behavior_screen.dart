@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
+import 'user_data.dart';
 
 class AIBehaviorScreen extends StatefulWidget {
   const AIBehaviorScreen({super.key});
@@ -10,7 +11,7 @@ class AIBehaviorScreen extends StatefulWidget {
 
 class _AIBehaviorScreenState extends State<AIBehaviorScreen> {
   final _greetingController = TextEditingController(
-    text: 'Thank you for calling Acme Solutions. How can I assist you today?',
+    text: 'Thank you for calling ${UserData.businessName}. How can I assist you today?',
   );
   final _fallbackController = TextEditingController(
     text: "I apologize, I didn't quite catch that. Could you please repeat?",
@@ -476,7 +477,15 @@ class _AIBehaviorScreenState extends State<AIBehaviorScreen> {
             borderRadius: BorderRadius.circular(999),
           ),
         ),
-        onPressed: () {},
+        onPressed: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Changes saved successfully.'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+          Navigator.pop(context);
+        },
         icon: const Icon(Icons.save, color: Colors.white),
         label: const Text(
           'Save Changes',

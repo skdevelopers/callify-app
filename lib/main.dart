@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'after_login_screen.dart';
 import 'app_colors.dart';
+import 'pricing_screen.dart';
 import 'sign_up_screen.dart';
+import 'utils/permission_util.dart';
 
 void main() {
   runApp(const MyApp());
@@ -40,6 +41,12 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   int currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    PermissionUtil.requestAppPermissions();
+  }
 
   final List<Map<String, dynamic>> pages = [
     {
@@ -296,7 +303,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     Navigator.push(
       context,
-      FadePageRoute(page: const SetupAssistantScreen()),
+      FadePageRoute(page: const PricingScreen()),
     );
   }
 

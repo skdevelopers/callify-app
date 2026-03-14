@@ -305,7 +305,15 @@ class _AIAssistantSettingsScreenState extends State<AIAssistantSettingsScreen> {
             borderRadius: BorderRadius.circular(999),
           ),
         ),
-        onPressed: () {},
+        onPressed: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Changes saved successfully.'),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+          Navigator.pop(context);
+        },
         icon: const Icon(Icons.save, color: Colors.white),
         label: const Text(
           'Save Changes',

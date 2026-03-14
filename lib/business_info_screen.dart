@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import 'app_colors.dart';
+import 'subscription_screen.dart';
+import 'user_data.dart';
 
 class BusinessInfoScreen extends StatefulWidget {
   const BusinessInfoScreen({super.key});
@@ -9,18 +13,18 @@ class BusinessInfoScreen extends StatefulWidget {
 }
 
 class _BusinessInfoScreenState extends State<BusinessInfoScreen> {
-  final _businessNameController = TextEditingController(text: 'Acme Solutions');
-  final _addressController = TextEditingController(text: '123 Main Street, San Francisco, CA 94105');
-  final _taglineController = TextEditingController(text: 'Innovation Made Simple');
-  final _aboutController = TextEditingController(text: 'Leading provider of innovative AI solutions for businesses.');
-  final _websiteController = TextEditingController(text: 'https://acmesolutions.com');
-  final _instagramController = TextEditingController(text: '@acmesolutions');
-  final _facebookController = TextEditingController(text: 'AcmeSolutions');
-  final _linkedinController = TextEditingController(text: 'company/acme-solutions');
-  final _youtubeController = TextEditingController(text: '@AcmeSolutions');
+  final _businessNameController = TextEditingController(text: UserData.businessName);
+  final _addressController = TextEditingController(text: UserData.address);
+  final _taglineController = TextEditingController(text: UserData.tagline);
+  final _aboutController = TextEditingController(text: UserData.about);
+  final _websiteController = TextEditingController(text: UserData.website);
+  final _instagramController = TextEditingController(text: UserData.instagram);
+  final _facebookController = TextEditingController(text: UserData.facebook);
+  final _linkedinController = TextEditingController(text: UserData.linkedin);
+  final _youtubeController = TextEditingController(text: UserData.youtube);
   
-  String _selectedCategory = 'Technology';
-  String _selectedBrandTone = 'Professional';
+  String _selectedCategory = UserData.category;
+  String _selectedBrandTone = UserData.brandTone;
 
   @override
   void dispose() {
@@ -554,7 +558,14 @@ class _BusinessInfoScreenState extends State<BusinessInfoScreen> {
                       borderRadius: BorderRadius.circular(999),
                     ),
                   ),
-                  onPressed: () {},
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const SubscriptionScreen(),
+                      ),
+                    );
+                  },
                   child: const Text(
                     'Upgrade Plan',
                     style: TextStyle(
@@ -597,7 +608,40 @@ class _BusinessInfoScreenState extends State<BusinessInfoScreen> {
             borderRadius: BorderRadius.circular(999),
           ),
         ),
-        onPressed: () {},
+        onPressed: () async {
+          UserData.businessName = _businessNameController.text;
+          UserData.address = _addressController.text;
+          UserData.tagline = _taglineController.text;
+          UserData.about = _aboutController.text;
+          UserData.website = _websiteController.text;
+          UserData.instagram = _instagramController.text;
+          UserData.facebook = _facebookController.text;
+          UserData.linkedin = _linkedinController.text;
+          UserData.youtube = _youtubeController.text;
+          UserData.category = _selectedCategory;
+          UserData.brandTone = _selectedBrandTone;
+
+          // Fetch API as requested
+          try {
+            final response = await http.get(Uri.parse('https://jsonplaceholder.typicode.com/todos/1'));
+            if (response.statusCode == 200) {
+              final json = jsonDecode(response.body);
+              debugPrint('API Response: $json');
+            }
+          } catch (e) {
+            debugPrint('API Error: $e');
+          }
+
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Changes saved successfully.'),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+            Navigator.pop(context);
+          }
+        },
         icon: const Icon(Icons.save, color: Colors.white),
         label: const Text(
           'Save Changes',

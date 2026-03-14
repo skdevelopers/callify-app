@@ -661,14 +661,22 @@ class _QuickActionsSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 16),
-              const Expanded(
+              Expanded(
                 child: _QuickActionCard(
                   title: 'Settings',
                   subtitle: 'Manage app',
                   icon: Icons.settings_outlined,
-                  startColor: Color(0xFF38BDF8),
-                  endColor: Color(0xFFE0F2FE),
+                  startColor: const Color(0xFF38BDF8),
+                  endColor: const Color(0xFFE0F2FE),
                   darkText: true,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const SettingsScreen(),
+                      ),
+                    );
+                  },
                 ),
               ),
             ],
